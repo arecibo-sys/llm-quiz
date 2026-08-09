@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Promptly">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<title>Promptly — LLM Quiz</title>
+<style>
+:root{
+  --accent:#7c6cf0; --accent2:#c084fc;
+  --good:#34d399; --bad:#f87171; --warn:#fbbf24;
+  --grad:linear-gradient(135deg,#6366f1,#a855f7 60%,#d946ef);
+}
+html[data-theme="dark"]{
+  --bg:#0b0d12; --bg2:#0f1219; --card:#151a26; --card2:#1b2130;
+  --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.14);
+  --text:#e9ecf4; --muted:#97a0b4; --shadow:0 20px 60px rgba(0,0,0,.5);
+  --glow:0 0 0 1px rgba(124,108,240,.4), 0 10px 40px rgba(124,108,240,.25);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#f3f4fa; --bg2:#ffffff; --card:#ffffff; --card2:#f6f7fd;
+  --border:rgba(15,20,40,.10); --border2:rgba(15,20,40,.18);
+  --text:#181c2b; --muted:#5c6478; --shadow:0 20px 60px rgba(30,40,80,.12);
+  --glow:0 0 0 1px rgba(124,108,240,.35), 0 10px 40px rgba(124,108,240,.20);
+  color-scheme:light;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,108,240,.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(217,70,239,.10), transparent 55%),
+    var(--bg);
+  color:var(--text); min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased; transition:background .3s,color .3s;
+}
+.wrap{max-width:720px; margin:0 auto; padding:16px 16px 48px;}
+
+/* Header */
+header{display:flex; align-items:center; justify-content:space-between; padding:10px 2px 18px;}
+.brand{display:flex; align-items:center; gap:12px;}
+.logo{width:40px; height:40px; border-radius:12px; background:var(--grad);
+  display:grid; place-items:center; font-weight:800; font-size:20px; color:#fff;
+  box-shadow:0 6px 20px rgba(124,108,240,.4);}
+.brand h1{font-size:20px; margin:0; letter-spacing:-.02em; font-weight:800;}
+.brand small{display:block; color:var(--muted); font-weight:500; font-size:11.5px; letter-spacing:.02em;}
+.icon-btn{width:40px; height:40px; border-radius:12px; border:1px solid var(--border); background:var(--card);
+  display:grid; place-items:center; cursor:pointer; color:var(--text); transition:.2s;}
+.icon-btn:hover{transform:translateY(-1px); border-color:var(--border2);}
+.icon-btn svg{width:20px; height:20px;}
+
+/* Layout blocks */
+.screen{animation:fade .35s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+.card{background:var(--card); border:1px solid var(--border); border-radius:20px;
+  padding:22px; box-shadow:var(--shadow);}
+h2{font-size:20px; margin:0 0 4px; letter-spacing:-.02em;}
+.sub{color:var(--muted); margin:0 0 18px; font-size:14px; line-height:1.5;}
+.lbl{display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); margin:20px 0 10px;}
+
+/* Chips / options */
+.chips{display:flex; flex-wrap:wrap; gap:10px;}
+.chip{padding:11px 16px; border-radius:14px; border:1px solid var(--border); background:var(--card2);
+  color:var(--text); font-weight:600; font-size:14px; cursor:pointer; transition:.18s; user-select:none;}
+.chip:hover{border-color:var(--border2); transform:translateY(-1px);}
+.chip.on{background:var(--grad); color:#fff; border-color:transparent;
+  box-shadow:0 8px 24px rgba(124,108,240,.35);}
+.chip small{display:block; font-size:11px; opacity:.7; font-weight:500;}
+
+/* Toggle rows */
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; padding:6px; background:var(--card2);
+  border:1px solid var(--border); border-radius:14px;}
+.seg button{border:none; background:transparent; color:var(--muted); padding:10px; border-radius:10px;
+  font-weight:600; font-size:13.5px; cursor:pointer; transition:.18s;}
+.seg button.on{background:var(--grad); color:#fff; box-shadow:0 6px 18px rgba(124,108,240,.35);}
+
+/* Buttons */
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:15px;
+  border:none; border-radius:16px; font-size:16px; font-weight:700; cursor:pointer; color:#fff;
+  background:var(--grad); transition:.2s; box-shadow:0 12px 30px rgba(124,108,240,.35);}
+.btn:hover{transform:translateY(-2px); box-shadow:0 16px 36px rgba(124,108,240,.45);}
+.btn:active{transform:translateY(0);}
+.btn.ghost{background:var(--card); color:var(--text); border:1px solid var(--border); box-shadow:none;}
+.btn.ghost:hover{border-color:var(--border2); transform:translateY(-1px);}
+.btn-row{display:flex; gap:10px; margin-top:16px;}
+.btn-row .btn{flex:1;}
+.btn[disabled]{opacity:.5; pointer-events:none;}
+
+/* Stats tiles */
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px;}
+.tile{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; text-align:center;}
+.tile .v{font-size:22px; font-weight:800; letter-spacing:-.02em;}
+.tile .l{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:2px; letter-spacing:.02em;}
+.tile .v.grad{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+
+/* Quiz */
+.qtop{display:flex; align-items:center; gap:12px; margin-bottom:14px;}
+.qtop .meta{flex:1; min-width:0;}
+.qtop .meta b{display:block; font-size:13px;}
+.qtop .meta span{font-size:11.5px; color:var(--muted);}
+.badges{display:flex; gap:8px;}
+.badge{font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px;
+  background:rgba(124,108,240,.15); color:var(--accent); letter-spacing:.02em;}
+.badge.d1{background:rgba(52,211,153,.15); color:var(--good);}
+.badge.d2{background:rgba(251,191,36,.15); color:var(--warn);}
+.badge.d3{background:rgba(248,113,113,.15); color:var(--bad);}
+.progress{height:6px; border-radius:999px; background:var(--card2); overflow:hidden; margin-bottom:18px; border:1px solid var(--border);}
+.progress i{display:block; height:100%; width:0%; background:var(--grad); border-radius:999px; transition:width .3s;}
+.qtext{font-size:19px; line-height:1.45; font-weight:700; letter-spacing:-.01em; margin:2px 0 18px;}
+.opts{display:flex; flex-direction:column; gap:10px;}
+.opt{display:flex; align-items:center; gap:14px; text-align:left; padding:15px 16px; border-radius:15px;
+  border:1px solid var(--border); background:var(--card2); cursor:pointer; transition:.18s; font-size:15px; color:var(--text); width:100%;}
+.opt:hover{border-color:var(--border2); transform:translateX(2px);}
+.opt .letter{flex:0 0 30px; height:30px; border-radius:10px; display:grid; place-items:center;
+  font-weight:800; font-size:13px; background:var(--card); border:1px solid var(--border); color:var(--muted);}
+.opt.correct{border-color:var(--good); background:rgba(52,211,153,.12);}
+.opt.correct .letter{background:var(--good); color:#04130d; border-color:transparent;}
+.opt.wrong{border-color:var(--bad); background:rgba(248,113,113,.12); animation:shake .4s;}
+.opt.wrong .letter{background:var(--bad); color:#1a0404; border-color:transparent;}
+.opt.locked{cursor:default;}
+.opt.locked:hover{transform:none; border-color:var(--border);}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+.explain{margin-top:16px; padding:15px 16px; border-radius:14px; border:1px solid var(--border);
+  background:var(--card2); font-size:14px; line-height:1.55; color:var(--text);}
+.explain b{display:block; margin-bottom:6px; font-size:13px; letter-spacing:.02em;}
+.explain .ok{color:var(--good);} .explain .no{color:var(--bad);}
+.timer{height:4px; border-radius:999px; background:var(--card2); overflow:hidden; margin:-6px 0 16px;}
+.timer i{display:block; height:100%; background:var(--grad); transition:width .1s linear;}
+
+/* Results */
+.ring-wrap{display:flex; flex-direction:column; align-items:center; margin:8px 0 4px;}
+.ring{position:relative; width:170px; height:170px;}
+.ring svg{transform:rotate(-90deg);}
+.ring .track{fill:none; stroke:var(--card2); stroke-width:12;}
+.ring .fill{fill:none; stroke:url(#grad); stroke-width:12; stroke-linecap:round;
+  stroke-dasharray:452; stroke-dashoffset:452; transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.3,1);}
+.ring .center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.ring .pct{font-size:40px; font-weight:800; letter-spacing:-.03em;}
+.ring .pct small{font-size:16px; color:var(--muted); font-weight:600;}
+.ring .verdict{font-size:13px; color:var(--muted); font-weight:600; margin-top:2px;}
+.result-title{text-align:center; margin:8px 0 2px; font-size:24px; font-weight:800; letter-spacing:-.02em;}
+.result-sub{text-align:center; color:var(--muted); font-size:14px; margin:0 0 18px;}
+
+/* History */
+.hist-item{display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--border);}
+.hist-item:last-child{border-bottom:none;}
+.hist-item .hcat{flex:1; min-width:0;}
+.hist-item .hcat b{display:block; font-size:14px;}
+.hist-item .hcat span{font-size:12px; color:var(--muted);}
+.hist-item .hscore{font-weight:800; font-size:16px;}
+.hist-item .hscore.good{color:var(--good);} .hist-item .hscore.mid{color:var(--warn);} .hist-item .hscore.low{color:var(--bad);}
+.empty{text-align:center; color:var(--muted); padding:26px 0; font-size:14px;}
+footer{margin-top:26px; text-align:center; color:var(--muted); font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>Promptly</h1>
+        <small>Test your LLM knowledge</small>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme"></button>
+  </header>
+
+  <!-- HOME -->
+  <section class="screen card" id="home">
+    <h2>Quiz setup</h2>
+    <p class="sub">Pick a topic, difficulty and how many questions you'd like to tackle.</p>
+
+    <span class="lbl">Topic</span>
+    <div class="chips" id="catChips"></div>
+
+    <span class="lbl">Difficulty</span>
+    <div class="seg" id="diffSeg">
+      <button data-v="all">Mixed</button>
+      <button data-v="1" class="on">Easy</button>
+      <button data-v="2">Medium</button>
+      <button data-v="3">Hard</button>
+    </div>
+
+    <span class="lbl">Questions</span>
+    <div class="seg" id="countSeg">
+      <button data-v="5" class="on">5</button>
+      <button data-v="10">10</button>
+      <button data-v="15">15</button>
+    </div>
+
+    <span class="lbl">Timer per question</span>
+    <div class="seg" id="timerSeg">
+      <button data-v="0" class="on">Off</button>
+      <button data-v="20">20s</button>
+      <button data-v="10">10s</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="startBtn">Start quiz</button>
+    </div>
+
+    <div class="grid3">
+      <div class="tile"><div class="v grad" id="statBest">–</div><div class="l">Best score</div></div>
+      <div class="tile"><div class="v" id="statPlayed">0</div><div class="l">Quizzes</div></div>
+      <div class="tile"><div class="v" id="statAvg">–</div><div class="l">Avg %</div></div>
+    </div>
+
+    <span class="lbl">Recent results</span>
+    <div id="history"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz" style="display:none">
+    <div class="card">
+      <div class="qtop">
+        <div class="meta">
+          <b id="qCat">Core Concepts</b>
+          <span id="qCount">1 of 5</span>
+        </div>
+        <div class="badges"><span class="badge" id="qDiff">Easy</span></div>
+      </div>
+      <div class="progress"><i id="qProg"></i></div>
+      <div id="qTimerWrap" class="timer" style="display:none"><i id="qTimerBar"></i></div>
+      <div class="qtext" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <div id="qExplain" class="explain" style="display:none"></div>
+      <div class="btn-row">
+        <button class="btn ghost" id="quitBtn">Quit</button>
+        <button class="btn" id="nextBtn" style="display:none">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen card" id="results" style="display:none">
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#d946ef"/>
+          </linearGradient></defs>
+          <circle class="track" cx="85" cy="85" r="72"></circle>
+          <circle class="fill" id="ringFill" cx="85" cy="85" r="72"></circle>
+        </svg>
+        <div class="center"><div class="pct" id="resPct">0%</div><div class="verdict" id="resVerdict"></div></div>
+      </div>
+    </div>
+    <div class="result-title" id="resTitle">Nice work</div>
+    <p class="result-sub" id="resSub">—</p>
+    <div class="grid3">
+      <div class="tile"><div class="v" id="resCorrect">0</div><div class="l">Correct</div></div>
+      <div class="tile"><div class="v" id="resStreak">0</div><div class="l">Best streak</div></div>
+      <div class="tile"><div class="v" id="resTime">0s</div><div class="l">Time</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" id="againBtn">Play again</button>
+      <button class="btn" id="homeBtn">Home</button>
+    </div>
+  </section>
+
+  <footer>Promptly · your LLM knowledge, tested offline ✦</footer>
+</div>
+
+<script>
+const QUESTIONS = {"Core Concepts": [{"q": "What does 'token' mean in the context of an LLM?", "o": ["A security key used to authenticate API calls", "A unit of text the model processes (roughly a sub-word)", "A type of neural network layer", "A hyperparameter that sets learning rate"], "a": 1, "d": 1, "e": "Models don't read raw characters or full words; text is split into tokens \u2014 commonly sub-words or word pieces \u2014 which are mapped to integer IDs and fed through the network."}, {"q": "What is a 'context window'?", "o": ["The browser tab where a chatbot runs", "The maximum amount of text the model can consider at once", "A hidden layer in the network", "A cache of user passwords"], "a": 1, "d": 1, "e": "The context window is the total length of input + output tokens a model can hold at once. Once it's full, older tokens fall out (or are truncated), which is why very long conversations can be 'forgotten'."}, {"q": "What is a 'hallucination' in an LLM?", "o": ["A security exploit", "The model confidently generating false or fabricated information", "A rendering glitch in the UI", "An error when tokens exceed the context window"], "a": 1, "d": 1, "e": "Hallucination is when the model produces output that is fluent and plausible but factually wrong or made up. It's a core limitation \u2014 models predict text, they don't retrieve verified facts."}, {"q": "Which of these is an example of a large language model?", "o": ["Photoshop", "Siri's voice recognition", "GPT, Claude, or Gemini", "A spell-checker"], "a": 2, "d": 2, "e": "GPT (OpenAI), Claude (Anthropic) and Gemini (Google) are large language models \u2014 neural networks trained to generate and understand language."}, {"q": "What does 'prompt engineering' refer to?", "o": ["Rewiring the model's weights", "Writing and structuring input to get better outputs from a model", "Compiling the model source code", "Setting up the server hardware"], "a": 1, "d": 2, "e": "Prompt engineering is the practice of carefully crafting instructions, examples and context to steer a model toward more accurate or useful responses \u2014 no retraining required."}, {"q": "A model with a 128k context window can roughly process:", "o": ["128 characters", "About 128,000 tokens of text", "128 megabytes of video", "128 words"], "a": 1, "d": 3, "e": "'128k' means roughly 128,000 tokens. Depending on tokenization that's often around 80\u2013100k words \u2014 enough to read an entire novel in one go."}, {"q": "Which term describes the AI subfield focused on text generation?", "o": ["Computer vision", "Natural language processing (NLP)", "Robotics", "Databases"], "a": 1, "d": 1, "e": "NLP is the AI subfield dealing with understanding and generating human language. LLMs are a major product of modern NLP."}], "History": [{"q": "What is the 'Transformer' in modern AI?", "o": ["A physical robot", "A neural network architecture introduced in the 2017 paper 'Attention Is All You Need'", "A database engine", "A programming language"], "a": 1, "d": 1, "e": "The 2017 Google paper 'Attention Is All You Need' introduced the Transformer architecture, built around the attention mechanism. It underpins essentially all modern LLMs."}, {"q": "What does GPT stand for?", "o": ["General Purpose Terminal", "Generative Pre-trained Transformer", "Graphical Processing Tool", "Global Prompt Technology"], "a": 1, "d": 1, "e": "GPT = Generative Pre-trained Transformer. 'Generative' (produces text), 'Pre-trained' (trained on huge text corpora), 'Transformer' (the architecture)."}, {"q": "Which company originally developed GPT-3?", "o": ["Google", "Meta", "OpenAI", "DeepMind"], "a": 2, "d": 1, "e": "OpenAI released GPT-3 in 2020, which demonstrated that scaling up language models dramatically improves their few-shot and generation abilities."}, {"q": "The word 'LLM' most directly refers to:", "o": ["A low-level machine", "Large Language Model", "Logic Learning Method", "Linear Logistic Machine"], "a": 1, "d": 1, "e": "LLM = Large Language Model \u2014 a neural network trained on massive text data to predict and generate language."}, {"q": "What was a key early influence on modern chatbots like ChatGPT?", "o": ["Email spam filters", "The InstructGPT approach of training models to follow instructions with human feedback (RLHF)", "Facial recognition", "Bitcoin mining"], "a": 1, "d": 3, "e": "ChatGPT built on InstructGPT, which used human feedback (RLHF) to align models to follow instructions \u2014 a key step that made LLMs genuinely useful assistants."}, {"q": "Around which year did LLMs become mainstream public products?", "o": ["2001", "2012", "Late 2022\u20132023", "1995"], "a": 2, "d": 2, "e": "ChatGPT launched in November 2022 and brought LLMs to the mainstream; 2023 saw a wave of public models and tools."}, {"q": "Which research org released BERT in 2018, an influential encoder model?", "o": ["Google", "OpenAI", "IBM", "Microsoft"], "a": 0, "d": 2, "e": "Google released BERT in 2018. It used bidirectional training and was hugely influential for language understanding tasks."}], "Training & Data": [{"q": "How are LLMs primarily 'trained'?", "o": ["By memorizing the internet", "By learning statistical patterns in huge text datasets", "By being hand-programmed with rules", "By playing chess"], "a": 1, "d": 1, "e": "LLMs learn statistical relationships between tokens from vast text corpora. They don't store a database of facts \u2014 they learn to predict patterns."}, {"q": "What does 'fine-tuning' mean?", "o": ["Adjusting the screen resolution", "Continuing to train a pre-trained model on a smaller, targeted dataset", "Deleting model weights", "Compressing the audio output"], "a": 1, "d": 1, "e": "Fine-tuning takes a model already pre-trained on general data and trains it further on a specialized dataset to improve specific behaviors or domains."}, {"q": "What is RLHF an abbreviation for?", "o": ["Rapid Low-Level Hardware", "Reinforcement Learning from Human Feedback", "Random Linear Hidden Framework", "Recursive Language Hash Function"], "a": 1, "d": 2, "e": "RLHF uses human preferences to train a reward model, then reinforces the LLM to produce outputs people rate highly \u2014 key to making models helpful and safe."}, {"q": "What does 'inference' refer to in the ML lifecycle?", "o": ["Running a trained model to generate predictions or output", "Training the model on new data", "Cleaning the dataset", "Deploying the web server"], "a": 0, "d": 1, "e": "Training is when the model learns; inference is using the trained model to produce output (e.g., generating a response)."}, {"q": "A typical LLM predicts tokens by:", "o": ["Rolling dice randomly", "Assigning probabilities to the next token and sampling from them", "Looking up a dictionary", "Copying a fixed script"], "a": 1, "d": 1, "e": "At each step the model assigns a probability to every possible next token, then samples (or picks the top one) \u2014 that's why output can vary between runs."}, {"q": "What is a 'temperature' setting in generation?", "o": ["The computer's CPU temperature", "A knob controlling randomness: low = more deterministic, high = more creative", "How hot the server room is", "The number of training epochs"], "a": 1, "d": 3, "e": "Temperature scales the token probability distribution. Low temperature gives predictable, focused answers; high temperature produces more varied, creative output."}, {"q": "Which is a common concern with LLM training data?", "o": ["Copyright, bias, and privacy issues in the source text", "The text being too short", "Too few words in English", "Lack of emoji support"], "a": 0, "d": 2, "e": "LLMs are trained on large web corpora, which raises concerns about copyrighted content, encoded biases, and personal/privacy information in the source data."}], "Capabilities & Limits": [{"q": "Which task are LLMs especially good at?", "o": ["Solving exact arithmetic perfectly every time", "Summarizing, translating, and generating fluent text", "Guaranteeing factual accuracy", "Executing arbitrary code"], "a": 1, "d": 1, "e": "LLMs excel at language tasks like summarization, translation and creative writing. They are less reliable at precise math, current facts, and guaranteed accuracy."}, {"q": "A limitation of current LLMs is that they:", "o": ["Always know the latest news", "Can be confidently wrong (hallucinate) and have a knowledge cutoff", "Never repeat themselves", "Only understand English"], "a": 1, "d": 1, "e": "Models are trained up to a cutoff date and don't inherently know current events, and they can produce plausible-sounding but incorrect information."}, {"q": "Which technique helps ground an LLM in current, verified information?", "o": ["Increasing temperature to 1.0", "Retrieval-Augmented Generation (RAG) \u2014 feeding relevant search results into the prompt", "Restarting the model", "Using a longer system prompt with emoji"], "a": 1, "d": 2, "e": "RAG retrieves up-to-date documents and includes them in the prompt so the model can answer from real sources instead of only its training memory."}, {"q": "What is 'few-shot prompting'?", "o": ["Giving the model several examples of the desired output in the prompt", "Taking several photos", "Running several models at once", "A type of regular expression"], "a": 0, "d": 2, "e": "Few-shot prompting puts a few input\u2192output examples in the prompt so the model infers the intended task from the examples without retraining."}, {"q": "LLMs understand language by:", "o": ["Actually comprehending like humans", "Learning statistical relationships between tokens in context", "Looking up a semantic database", "Reading a dictionary each time"], "a": 1, "d": 3, "e": "There's no literal 'understanding' or lookup \u2014 models compute patterns/attention across tokens. Their competence emerges from scale and training, not a stored knowledge base."}, {"q": "Which of these is a genuine risk of over-relying on an LLM's output?", "o": ["It drains the battery faster", "Acting on hallucinated or biased information without verification", "It only works offline", "It reveals the GPU model"], "a": 1, "d": 1, "e": "Because models can be confidently wrong, outputs should be checked \u2014 especially for medical, legal, financial, or safety-critical decisions."}, {"q": "What is the main reason an LLM might give different answers to the same question?", "o": ["The GPU is overheating", "Sampling from a probability distribution (plus temperature)", "The model was re-trained every minute", "Random typos in the prompt"], "a": 1, "d": 2, "e": "Generation samples from a probability distribution, so output can vary between runs \u2014 more so at higher temperature. It's not a bug; it's how decoding works."}], "Practical Use": [{"q": "A 'system prompt' is:", "o": ["The password to the model", "An initial instruction that sets the model's behavior and role", "A hardware command", "The model's training data"], "a": 1, "d": 1, "e": "The system prompt is a high-level instruction (e.g., 'You are a helpful assistant') that shapes how the model behaves across the whole conversation."}, {"q": "To get a more structured, reliable answer from a model, you should:", "o": ["Type in ALL CAPS", "Be specific and ask it to format the output clearly", "Add random punctuation", "Keep the prompt vague"], "a": 1, "d": 1, "e": "Clear, specific prompts with explicit format instructions (lists, tables, step-by-step) usually yield more useful and consistent outputs."}, {"q": "What is 'chain-of-thought' prompting?", "o": ["Asking the model to work through a problem step by step", "Making the model loop forever", "A type of GPU chain", "Writing the prompt in a circle"], "a": 0, "d": 2, "e": "Chain-of-thought prompting asks the model to reason step-by-step, which significantly improves performance on math and logic problems."}, {"q": "Which option is a sensible use of an LLM in a product?", "o": ["Auto-generating a personalized email draft for review", "Letting it control your bank transfers autonomously", "Trusting its medical dosage advice verbatim", "Skipping all human review"], "a": 0, "d": 1, "e": "LLMs shine for drafting, summarizing, and assisting \u2014 but human review is still wise for anything consequential, and full autonomy on sensitive actions needs guardrails."}, {"q": "'Context' in a chat refers to:", "o": ["The model's training data", "All the prior messages the model uses to inform its next answer", "The font size", "The number of users online"], "a": 1, "d": 2, "e": "Chat models use the running conversation (plus system prompt) as context to generate a coherent, relevant next message."}, {"q": "Which is the best way to describe how a chatbot should handle a question it can't answer?", "o": ["Make something up confidently", "Say it doesn't know or ask for clarification", "Ignore the question", "Print a random Wikipedia page"], "a": 1, "d": 1, "e": "Good assistants are honest about uncertainty and ask clarifying questions rather than fabricating an answer."}, {"q": "What does 'multimodal' mean for a modern model?", "o": ["It supports multiple languages only", "It can process several input types like text, images, and audio", "It runs on many servers", "It has multiple versions"], "a": 1, "d": 3, "e": "A multimodal model handles more than text \u2014 for example, reading images, audio, or documents in addition to text."}]};
+/* ---------- localStorage persistence ---------- */
+const store = {
+  key: 'promptly:v1',
+  get(){ try{ const raw = localStorage.getItem(this.key); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } },
+  set(v){ try{ localStorage.setItem(this.key, JSON.stringify(v)); }catch(e){} }
+};
+let S = store.get() || { history:[], best:0 };
+function save(){ store.set(S); }
+
+const CATS = Object.keys(QUESTIONS);
+const DIFF = {1:'Easy', 2:'Medium', 3:'Hard'};
+const $ = (id)=>document.getElementById(id);
+
+/* ---------- Theme toggle (dark default, persisted) ---------- */
+(function(){
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  let theme = 'dark';
+  try{ theme = localStorage.getItem('promptly:theme') || 'dark'; }catch(e){}
+  const apply = ()=>{
+    root.setAttribute('data-theme', theme);
+    const btn = $('themeBtn');
+    if(btn) btn.textContent = theme==='dark' ? '☀️' : '🌙';
+    if(meta) meta.setAttribute('content', theme==='dark' ? '#0b0d12' : '#f4f6fb');
+    try{ localStorage.setItem('promptly:theme', theme); }catch(e){}
+  };
+  const btn = $('themeBtn');
+  if(btn) btn.onclick = ()=>{ theme = theme==='dark' ? 'light' : 'dark'; apply(); };
+  apply();
+})();
+
+/* ---------- Setup UI ---------- */
+const catChips = $('catChips');
+const cats = ['all'].concat(CATS);
+let selCat='all', selDiff=1, selCount=5, selTimer=0;
+catChips.innerHTML = cats.map(c=>{
+  const n = c==='all' ? 35 : QUESTIONS[c].length;
+  const label = c==='all' ? 'Mixed' : c;
+  return `<button class="chip${c==='all'?' on':''}" data-c="${c}"><b>${label}</b><small>${n} qs</small></button>`;
+}).join('');
+catChips.addEventListener('click', e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  document.querySelectorAll('#catChips .chip').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); selCat = b.dataset.c;
+});
+
+function wireSeg(id, cb){
+  $(id).addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); cb(parseInt(b.dataset.v));
+  });
+}
+wireSeg('diffSeg', v=>selDiff=v);
+wireSeg('countSeg', v=>selCount=v);
+wireSeg('timerSeg', v=>selTimer=v);
+
+/* ---------- Quiz engine ---------- */
+let quiz=[], qi=0, correct=0, streak=0, bestStreak=0, answers=0, startT=0, timerId=null, tEnd=0;
+function pool(){
+  let list = [];
+  for(const c of (selCat==='all'?CATS:[selCat])) for(const q of QUESTIONS[c]) list.push({...q, cat:c});
+  if(selDiff!==0 && selDiff!=='all') list = list.filter(q=>q.d===selDiff);
+  return list;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function show(id){ ['home','quiz','results'].forEach(s=>$(s).style.display = s===id?'':'none'); }
+
+function startQuiz(){
+  let p = pool();
+  if(!p.length){ alert('No questions match that combination. Try "Mixed".'); return; }
+  const n = Math.min(selCount, p.length);
+  quiz = shuffle(p).slice(0,n);
+  qi=0; correct=0; streak=0; bestStreak=0; answers=0; startT=Date.now();
+  show('quiz'); renderQ();
+}
+function renderQ(){
+  const q = quiz[qi];
+  $('qCat').textContent = q.cat;
+  $('qCount').textContent = (qi+1)+' of '+quiz.length;
+  $('qDiff').textContent = DIFF[q.d];
+  $('qDiff').className = 'badge d'+q.d;
+  $('qProg').style.width = (qi/quiz.length*100)+'%';
+  $('qText').textContent = q.q;
+  $('qExplain').style.display='none';
+  $('nextBtn').style.display='none';
+  const letters=['A','B','C','D'];
+  $('qOpts').innerHTML = q.o.map((opt,i)=>
+    `<button class="opt" data-i="${i}"><span class="letter">${letters[i]}</span><span>${opt}</span></button>`).join('');
+  $('qOpts').querySelectorAll('.opt').forEach(b=>{
+    b.onclick = ()=>{ if(!b.classList.contains('locked')) answer(parseInt(b.dataset.i), b); };
+  });
+  // timer
+  const tw=$('qTimerWrap'); const tb=$('qTimerBar');
+  if(selTimer>0){ tw.style.display='block'; tb.style.width='100%'; tEnd=Date.now()+selTimer*1000;
+    tb.style.transition='none';
+    timerId=setInterval(()=>{ const left=tEnd-Date.now(); const pct=Math.max(0,left/(selTimer*1000)*100);
+      tb.style.transition='width .1s linear'; tb.style.width=pct+'%';
+      if(left<=0){ clearInterval(timerId); timeUp(); } },100);
+  } else { tw.style.display='none'; clearInterval(timerId); }
+}
+function timeUp(){
+  const q=quiz[qi]; answers++; streak=0;
+  const opts=$('qOpts');
+  opts.querySelectorAll('.opt').forEach(b=>b.classList.add('locked'));
+  opts.querySelectorAll('.opt')[q.a].classList.add('correct');
+  showExplain(false, q.a); nextBtn();
+}
+function answer(i, btn){
+  clearInterval(timerId);
+  const q=quiz[qi]; answers++;
+  const opts=$('qOpts').querySelectorAll('.opt');
+  opts.forEach(b=>b.classList.add('locked'));
+  const ok = i===q.a;
+  btn.classList.add(ok?'correct':'wrong');
+  opts[q.a].classList.add('correct');
+  if(ok){ correct++; streak++; bestStreak=Math.max(bestStreak,streak); }
+  else streak=0;
+  showExplain(ok, q.a); nextBtn();
+}
+function showExplain(ok, a){
+  const q=quiz[qi]; const ex=$('qExplain');
+  const mark = ok ? '<b class="ok">✓ Correct</b>' : (a===undefined ? '<b class="no">⏱ Time&#39;s up</b>' : '<b class="no">✕ Not quite</b>');
+  ex.innerHTML = mark + q.e;
+  ex.style.display='block';
+}
+function nextBtn(){ const b=$('nextBtn'); b.style.display='block';
+  b.onclick = ()=>{ clearInterval(timerId); if(qi+1<quiz.length){ qi++; renderQ(); } else endQuiz(); }; }
+function endQuiz(){
+  clearInterval(timerId);
+  const total=quiz.length, pct=Math.round(correct/total*100);
+  const t=Math.round((Date.now()-startT)/1000);
+  const catLabel = selCat==='all' ? 'Mixed' : selCat;
+  S.history.push({cat:catLabel, diff:selDiff, correct, total, pct, t, d:new Date().toISOString()});
+  if(S.history.length>12) S.history = S.history.slice(-12);
+  if(pct> S.best) S.best=pct; save();
+  show('results');
+  $('resPct').textContent = pct+'%';
+  const ring=$('ringFill'); ring.style.transition='none'; ring.style.strokeDashoffset=452;
+  requestAnimationFrame(()=>{ ring.style.transition='stroke-dashoffset 1s cubic-bezier(.2,.7,.3,1)';
+    ring.style.strokeDashoffset=452-(452*pct/100); });
+  const v = pct>=80?['Outstanding','Brilliant'] : pct>=60?['Solid','Great work'] : pct>=40?['Getting there','Keep going'] : ['Rough round','Study up'];
+  $('resVerdict').textContent = v[1];
+  $('resTitle').textContent = v[0];
+  $('resSub').textContent = `${catLabel} · ${DIFF[selDiff]} · ${total} questions`;
+  $('resCorrect').textContent = correct+' / '+total;
+  $('resStreak').textContent = bestStreak;
+  $('resTime').textContent = t+'s';
+  renderStats();
+}
+function renderStats(){
+  const n=S.history.length;
+  $('statBest').textContent = S.best ? S.best+'%' : '–';
+  $('statPlayed').textContent = n;
+  $('statAvg').textContent = n ? Math.round(S.history.reduce((a,h)=>a+h.pct,0)/n)+'%' : '–';
+  const h=$('history');
+  if(!n){ h.innerHTML='<div class="empty">No quizzes yet — play your first round!</div>'; return; }
+  h.innerHTML = [...S.history].reverse().map(x=>{
+    const c = x.pct>=80?'good':x.pct>=60?'mid':'low';
+    const d = new Date(x.d);
+    return `<div class="hist-item"><div class="hcat"><b>${x.cat} · ${x.correct}/${x.total}</b><span>${DIFF[x.diff]} · ${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div><div class="hscore ${c}">${x.pct}%</div></div>`;
+  }).join('');
+}
+
+/* ---------- Buttons ---------- */
+$('startBtn').onclick = startQuiz;
+$('quitBtn').onclick = ()=>{ clearInterval(timerId); show('home'); };
+$('againBtn').onclick = ()=>{ selCount = Math.min(selCount, pool().length || selCount); startQuiz(); };
+$('homeBtn').onclick = ()=>{ clearInterval(timerId); show('home'); renderStats(); };
+
+renderStats();
+
+/* ---------- Service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
